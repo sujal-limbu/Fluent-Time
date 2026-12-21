@@ -16,6 +16,7 @@ CATEGORIES = [
 
 class Language(models.Model):
     name = models.CharField(max_length=50)
+    native_name = models.CharField(max_length=50, blank=True)
     category = models.CharField(max_length=50 , choices=CATEGORIES)
     description = models.TextField(blank=True)
 
@@ -60,3 +61,28 @@ class Lesson(models.Model):
             else:
                 vid = parse_qs(u.query).get("v", [""])[0]
         return f"https://www.youtube.com/embed/{vid}" if vid else ""
+
+class Word(models.Model):
+    lesson = models.ForeignKey(Lesson, on_delete=models.CASCADE, related_name="words")
+    word = models.CharField(max_length=100)
+    romanized = models.CharField(max_length=100, blank=True)
+    translation = models.CharField(max_length=100)
+    example = models.CharField(max_length=255, blank=True)
+
+    def __str__(self):
+        return f"{self.word} = {self.translation}"
+
+class Enrollment(models.Model):
+    student = models.ForeignKey(User, on_delete=models.CASCADE)
+    course = models.ForeignKey(Course, on_delete=models.CASCADE)
+
+    class Meta:
+        unique_together = ("student", "course")
+
+
+class ChatMessage(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    lesson = models.ForeignKey(Lesson, on_delete=models.CASCADE)
+    role = models.CharField(max_length=10)  # "user" or "assistant"
+    content = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
