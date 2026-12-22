@@ -14,6 +14,7 @@ CATEGORIES = [
     ('local','Local'),
 ]
 
+
 class Language(models.Model):
     name = models.CharField(max_length=50)
     native_name = models.CharField(max_length=50, blank=True)
@@ -22,6 +23,8 @@ class Language(models.Model):
 
     def __str__(self):
         return self.name
+
+
 
 class Course(models.Model):
     language = models.ForeignKey(Language, on_delete= models.CASCADE , related_name='courses')
@@ -33,13 +36,17 @@ class Course(models.Model):
     def __str__(self):
         return self.title
 
+
+
 class Lesson(models.Model):
+
     course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name="lessons")
     title = models.CharField(max_length=200)
     content = models.TextField()
     video_url = models.URLField(blank=True, help_text="YouTube link (unlisted is fine)")
     video_file = models.FileField(upload_to="videos/", blank=True)
     order = models.PositiveIntegerField(default=0)
+
 
     class Meta:
         ordering = ["order"]
@@ -62,6 +69,8 @@ class Lesson(models.Model):
                 vid = parse_qs(u.query).get("v", [""])[0]
         return f"https://www.youtube.com/embed/{vid}" if vid else ""
 
+
+
 class Word(models.Model):
     lesson = models.ForeignKey(Lesson, on_delete=models.CASCADE, related_name="words")
     word = models.CharField(max_length=100)
@@ -72,12 +81,15 @@ class Word(models.Model):
     def __str__(self):
         return f"{self.word} = {self.translation}"
 
+
+
 class Enrollment(models.Model):
     student = models.ForeignKey(User, on_delete=models.CASCADE)
     course = models.ForeignKey(Course, on_delete=models.CASCADE)
 
     class Meta:
         unique_together = ("student", "course")
+
 
 
 class ChatMessage(models.Model):
